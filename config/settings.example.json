@@ -1,0 +1,14 @@
+{
+  "_comment": "Settings are stored in the application database and changed on the Settings page. This file documents the keys and their defaults; it is not read by the application.",
+  "llm.provider": "ollama",
+  "ollama.url": "http://127.0.0.1:11434",
+  "ollama.model": "",
+  "openai.base_url": "https://api.openai.com/v1",
+  "anthropic.base_url": "https://api.anthropic.com",
+  "nvidia.base_url": "https://integrate.api.nvidia.com/v1",
+  "ai.timeout_s": 180,
+  "ai.temperature": 0.2,
+  "cloud.include_narratives": false,
+  "map.tile_url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "hotspot.params": {"method": "dbscan", "radius_m": 250, "cell_m": 500, "min_points": 4, "medium_at": 8, "high_at": 15}
+}

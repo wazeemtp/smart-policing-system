@@ -1,0 +1,7 @@
+case_id,description,type,occurred,location,lat,lng,severity,status
+SAMPLE-01,Fictional report: a parked bicycle was taken from outside a community library.,theft,2026-09-01 18:20,Library corner (fictional),12.9721,77.5933,low,new
+SAMPLE-02,Fictional report: two cars collided at a junction; no injuries were reported.,traffic_incident,2026-09-02 08:45,East junction (fictional),12.9650,77.6010,medium,under_review
+SAMPLE-03,Fictional report: a shop window was broken overnight.,vandalism,2026-09-03 02:10,Market lane (fictional),12.9780,77.5850,medium,new
+SAMPLE-04,Fictional report: an online seller did not deliver a paid order.,cyber_fraud,2026-09-04 14:00,Online (no physical location),,,low,new
+SAMPLE-05,Fictional report: a scooter was taken from a residential parking area.,vehicle_theft,2026-09-05 22:30,Block C parking (fictional),12.9555,77.6105,high,under_review
+SAMPLE-06,Fictional row with an invalid latitude (it is rejected on purpose to show validation).,theft,2026-09-06 10:00,Test row,123.0,77.5900,low,new

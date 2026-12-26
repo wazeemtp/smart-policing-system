@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIR-style draft — {{ incident.ref }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fir.css') }}?v={{ version }}">
+</head>
+<body>
+{% macro blank(value, wide=False) -%}
+  {%- if value -%}<span class="val">{{ value }}</span>{%- else -%}<span class="blank{{ ' wide' if wide }}"></span>{%- endif -%}
+{%- endmacro %}
+<div class="toolbar no-print">
+  <button type="button" id="btn-print" class="tb-btn primary">Print / Save as PDF</button>
+  <a class="tb-btn" href="/#/incidents" id="btn-back">Back to application</a>
+  <span class="tb-note">Use your browser's print dialog and choose “Save as PDF” to create a PDF file.</span>
+</div>
+
+<div class="sheet">
+  <div class="disclaimer top">{{ disclaimer }}</div>
+  <div class="watermark" aria-hidden="true">DRAFT — NOT AN FIR</div>
+
+  <header class="fir-head">
+    <h1>FIRST INFORMATION REPORT</h1>
+    <p class="sub">(Under Section 173 of the Bharatiya Nagarik Suraksha Sanhita, 2023 — formerly Section 154 Cr.P.C.)</p>
+    <p class="meta">Template {{ template_version }} · Application record {{ incident.ref }} · Rendered {{ generated_at }}{% if is_demo %} · SYNTHETIC DEMO DATA — NOT REAL POLICE RECORDS{% endif %}</p>
+  </header>
+
+  <ol class="fir-items">
+    <li><span class="no">1</span>
+      <div class="grid g5">
+        <div><label>District</label>{{ blank('') }}</div>
+        <div><label>Police Station</label>{{ blank('') }}</div>
+        <div><label>Year</label>{{ blank('') }}</div>
+        <div><label>FIR No.</label>{{ blank('') }}</div>
+        <div><label>Date</label>{{ blank('') }}</div>
+      </div>
+    </li>
+    <li><span class="no">2</span>
+      <table class="acts">
+        <thead><tr><th>Sl.</th><th>Act</th><th>Sections</th></tr></thead>
+        <tbody>
+          <tr><td>(i)</td><td>{{ blank('') }}</td><td>{{ blank('') }}</td></tr>
+          <tr><td>(ii)</td><td>{{ blank('') }}</td><td>{{ blank('') }}</td></tr>
+          <tr><td>(iii)</td><td>{{ blank('') }}</td><td>{{ blank('') }}</td></tr>
+          <tr><td>(iv)</td><td colspan="2"><label class="inline">Other Acts &amp; Sections</label>{{ blank('', True) }}</td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li><span class="no">3</span>
+      <div class="sub-item"><strong>(a) Occurrence of offence</strong>
+        <div class="grid g6">
+          <div><label>Day</label>{{ blank(occurred.day) }}</div>
+          <div><label>Date from</label>{{ blank(occurred.date) }}</div>
+          <div><label>Date to</label>{{ blank('') }}</div>
+          <div><label>Time from</label>{{ blank(occurred.time) }}</div>
+          <div><label>Time to</label>{{ blank('') }}</div>
+          <div><label>Time period</label>{{ blank('') }}</div>
+        </div>
+        {% if not occurrence_known %}<p class="note">Occurrence date/time not recorded in the application.</p>{% endif %}
+      </div>
+      <div class="grid g2">
+        <div><label>(b) Information received at P.S. — Date and Time</label>{{ blank('') }}</div>
+        <div><label>(c) General Diary reference — Entry No. and Time</label>{{ blank('') }}</div>
+      </div>
+    </li>
+    <li><span class="no">4</span>
+      <div><label class="inline">Type of information:</label>
+        <span class="box{{ ' on' if draft.info_type == 'written' }}"></span> Written
+        <span class="box{{ ' on' if draft.info_type == 'oral' }}"></span> Oral
+      </div>
+    </li>
+    <li><span class="no">5</span>
+      <strong>Place of occurrence</strong>
+      <div class="grid g2">
+        <div><label>(a) Direction and distance from P.S.; Beat No.</label>{{ blank('') }}</div>
+        <div><label>(b) Address</label>{{ blank(address) }}{% if coords %}<div class="note">{{ coords }}</div>{% endif %}</div>
+      </div>
+      <div><label>(c) In case outside the limits of this Police Station, name of that P.S. and District</label>{{ blank('', True) }}</div>
+    </li>
+    <li><span class="no">6</span>
+      <strong>Complainant / Informant</strong>
+      <div class="grid g2">
+        <div><label>(a) Name</label>{{ blank(draft.complainant_name) }}</div>
+        <div><label>(b) Father's / Husband's name</label>{{ blank(draft.complainant_relative) }}</div>
+        <div><label>(c) Date / Year of birth</label>{{ blank(draft.complainant_birth) }}</div>
+        <div><label>(d) Nationality</label>{{ blank(draft.complainant_nationality) }}</div>
+        <div><label>(e) Passport No., date and place of issue</label>{{ blank(draft.complainant_passport) }}</div>
+        <div><label>(f) Occupation</label>{{ blank(draft.complainant_occupation) }}</div>
+      </div>
+      <div><label>(g) Address</label>{{ blank(draft.complainant_address, True) }}</div>
+    </li>
+    <li><span class="no">7</span>
+      <label>Details of known / suspected / unknown accused with full particulars</label>
+      <div class="textblock">{{ blank(draft.accused_details, True) }}</div>
+    </li>
+    <li><span class="no">8</span>
+      <label>Reasons for delay in reporting by the complainant / informant</label>
+      <div class="textblock">{{ blank(draft.delay_reason, True) }}</div>
+    </li>
+    <li><span class="no">9</span>
+      <label>Particulars of properties stolen / involved</label>
+      <div class="textblock">{{ blank(draft.properties, True) }}</div>
+    </li>
+    <li><span class="no">10</span>
+      <label class="inline">Total value of properties stolen / involved</label>{{ blank(draft.properties_value) }}
+    </li>
+    <li><span class="no">11</span>
+      <label class="inline">Inquest report / U.D. case No., if any</label>{{ blank('') }}
+    </li>
+    <li><span class="no">12</span>
+      <label>F.I.R. contents (attach separate sheet, if required)</label>
+      <div class="narrative">{{ incident.narrative }}</div>
+      <p class="note">Original narrative reproduced verbatim from application record {{ incident.ref }}.</p>
+    </li>
+    <li><span class="no">13</span>
+      <p class="action-text">Action taken: Since the above report reveals commission of offence(s) under the sections mentioned at
+      Item No. 2, registered the case and took up the investigation / directed ..................................... (Name, Rank)
+      to take up the investigation / refused investigation due to ..................................... / transferred to P.S.
+      ..................................... on point of jurisdiction.</p>
+      <p class="action-text">F.I.R. read over to the complainant / informant, admitted to be correctly recorded, and a copy given to
+      the complainant / informant free of cost.</p>
+      <p class="note">No action has been taken or recorded by this application.</p>
+    </li>
+    <li class="sign-row"><span class="no">14</span>
+      <div class="grid g2">
+        <div><label>Signature / Thumb impression of the complainant / informant</label><div class="sign-box"></div></div>
+        <div><label>Signature of Officer in charge, Police Station</label><div class="sign-box"></div>
+          <div class="officer">Name: ........................................<br>Rank: ...................... No.: ..............</div></div>
+      </div>
+    </li>
+    <li><span class="no">15</span>
+      <label class="inline">Date and time of despatch to the court</label>{{ blank('') }}
+    </li>
+  </ol>
+  <div class="disclaimer bottom">{{ disclaimer }}</div>
+  <p class="foot">Generated by {{ app_name }} {{ version }} with a fixed template. Official identifiers, legal sections, police
+  station details, signatures, actions and court despatch are intentionally left blank and must never be filled in by this application.</p>
+</div>
+<script src="{{ url_for('static', filename='js/fir_print.js') }}"></script>
+</body>
+</html>

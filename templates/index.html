@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="app-version" content="{{ version }}">
+  <title>{{ app_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/shield.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/markercluster/MarkerCluster.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ version }}">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6.2c0 4.7 3.3 8.6 8 9.8 4.7-1.2 8-5.1 8-9.8V5.5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15h5M2.5 12.5h2.5M19 12.5h2.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-3.8-3-6.3-4.4-10.3-1.9 1.4-2.9 3.4-3 5.5-.9-.8-1.5-1.9-1.7-3.2C7.3 8.6 5.5 11.4 5.5 14.8 5.5 18.4 8.1 21 12 21z"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M4 3v5h5M20 21v-5h-5"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18.5z"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+  <symbol id="c-theft" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></symbol>
+  <symbol id="c-burglary" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="c-robbery" viewBox="0 0 24 24"><path d="M12 3 3 20h18z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="c-assault" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.3"/><path d="M5 20c.8-3.8 3.5-6 7-6s6.2 2.2 7 6"/><path d="M17 3l3 3M20 3l-3 3"/></symbol>
+  <symbol id="c-vehicle_theft" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="16.5" r="1.8"/><circle cx="16" cy="16.5" r="1.8"/><path d="M4 12h16"/></symbol>
+  <symbol id="c-cyber_fraud" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M10 10l2-2 2 2-2 2z"/></symbol>
+  <symbol id="c-vandalism" viewBox="0 0 24 24"><path d="M4 20 14 10M13 4l7 7-3 3-7-7z"/></symbol>
+  <symbol id="c-public_disorder" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="c-traffic_incident" viewBox="0 0 24 24"><path d="M9 3h6l3 17H6z"/><path d="M7.7 10h8.6M7 15h10"/></symbol>
+  <symbol id="c-missing_person" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.7-3.6 3.2-5.7 6.5-5.7 1.4 0 2.6.4 3.6 1"/><circle cx="17" cy="16.5" r="2.5"/><path d="m19 18.5 2 2"/></symbol>
+  <symbol id="c-other" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v3.5l2 1.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-shield"/></svg>
+    <div class="brand-text">
+      <div class="brand-title">SMART POLICING SYSTEM</div>
+      <div class="brand-sub">Local AI Crime Intelligence and Analysis</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="#/dashboard" data-nav="dashboard"><svg><use href="#i-dashboard"/></svg><span>Dashboard</span></a>
+    <a href="#/incidents" data-nav="incidents"><svg><use href="#i-list"/></svg><span>Incidents</span></a>
+    <a href="#/analysis" data-nav="analysis"><svg><use href="#i-ai"/></svg><span>AI Analysis</span></a>
+    <a href="#/hotspots" data-nav="hotspots"><svg><use href="#i-flame"/></svg><span>Hotspots</span></a>
+    <a href="#/reports" data-nav="reports"><svg><use href="#i-report"/></svg><span>Reports</span></a>
+    <a href="#/settings" data-nav="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
+  </nav>
+  <div class="top-status">
+    <button class="status-pill" id="backend-status" type="button" title="Backend status">
+      <span class="dot"></span><span class="label">Backend…</span>
+    </button>
+    <button class="status-pill" id="llm-status" type="button" title="AI provider status">
+      <span class="dot"></span><span class="kind"></span><span class="label">AI…</span>
+    </button>
+    <div class="clock" id="clock" aria-live="off"><span class="clock-time">--:--:--</span><span class="clock-date"></span></div>
+  </div>
+</header>
+
+<div class="banner hidden" id="global-banner" role="status"></div>
+
+<main id="app">
+  <!-- DASHBOARD -->
+  <section class="view" data-view="dashboard" id="view-dashboard">
+    <div class="dash-grid">
+      <aside class="panel feed-panel" aria-label="Incident feed">
+        <div class="panel-head">
+          <h2>Incident Feed</h2>
+          <span class="count-badge" id="feed-count">0</span>
+          <button class="btn btn-primary btn-sm" id="feed-add" type="button"><svg><use href="#i-plus"/></svg>Add Incident</button>
+        </div>
+        <div class="filter-grid" id="dash-filters"></div>
+        <div class="feed-list" id="feed-list" role="list"></div>
+        <div class="panel-foot" id="feed-foot"></div>
+      </aside>
+
+      <section class="panel map-panel" aria-label="Crime hotspot map">
+        <div class="panel-head map-head">
+          <h2>Crime Hotspot Map</h2>
+          <span class="muted small" id="map-caption">Recorded incidents only</span>
+          <div class="map-tools">
+            <label class="toggle"><input type="checkbox" id="lyr-heat" checked><span>Heatmap</span></label>
+            <label class="toggle"><input type="checkbox" id="lyr-markers" checked><span>Markers</span></label>
+            <label class="toggle"><input type="checkbox" id="lyr-hotspots" checked><span>Hotspots</span></label>
+            <button class="icon-btn" id="map-fit" type="button" title="Fit to data"><svg><use href="#i-fit"/></svg></button>
+            <button class="icon-btn" id="map-refresh" type="button" title="Refresh map and hotspots"><svg><use href="#i-refresh"/></svg></button>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div class="map" id="dash-map"></div>
+          <div class="map-overlay hidden" id="dash-map-overlay"></div>
+          <div class="map-legend" id="dash-legend"></div>
+          <div class="hotspot-drawer hidden" id="dash-hotspot-drawer"></div>
+        </div>
+      </section>
+
+      <aside class="right-col">
+        <div class="kpi-grid" id="kpis"></div>
+        <section class="panel chat-panel" aria-label="AI assistant">
+          <div class="panel-head">
+            <h2>AI Assistant</h2>
+            <span class="provider-tag" id="chat-provider">—</span>
+            <button class="icon-btn" id="chat-clear" type="button" title="Clear conversation"><svg><use href="#i-x"/></svg></button>
+          </div>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="chat-examples" id="chat-examples"></div>
+          <form class="chat-form" id="chat-form" autocomplete="off">
+            <textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about the filtered records…"></textarea>
+            <button class="btn btn-primary" id="chat-send" type="submit" title="Send"><svg><use href="#i-send"/></svg></button>
+            <button class="btn btn-danger hidden" id="chat-stop" type="button" title="Stop"><svg><use href="#i-stop"/></svg></button>
+          </form>
+        </section>
+      </aside>
+
+      <section class="analytics-row" aria-label="Analytics">
+        <div class="panel chart-card"><div class="chart-head"><h3>Incidents over time</h3><span class="muted small" id="ts-caption"></span></div><div class="chart-box"><canvas id="ch-time"></canvas></div></div>
+        <div class="panel chart-card"><div class="chart-head"><h3>By category</h3></div><div class="chart-box"><canvas id="ch-category"></canvas></div></div>
+        <div class="panel chart-card"><div class="chart-head"><h3>By priority</h3></div><div class="chart-box"><canvas id="ch-priority"></canvas></div></div>
+        <div class="panel chart-card"><div class="chart-head"><h3>Hotspot intensity</h3><span class="muted small" id="hs-caption"></span></div><div class="chart-box"><canvas id="ch-intensity"></canvas></div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- INCIDENTS -->
+  <section class="view hidden" data-view="incidents" id="view-incidents">
+    <div class="page">
+      <div class="page-head">
+        <h1>Incidents</h1>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="inc-add" type="button"><svg><use href="#i-plus"/></svg>Add Incident</button>
+          <button class="btn" id="inc-import" type="button"><svg><use href="#i-upload"/></svg>Import CSV/JSON</button>
+          <div class="btn-group">
+            <button class="btn" id="inc-export-csv" type="button"><svg><use href="#i-download"/></svg>Export CSV</button>
+            <button class="btn" id="inc-export-json" type="button">JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar" id="inc-filters"></div>
+        <div class="table-wrap"><table class="data-table" id="inc-table"></table></div>
+        <div class="pager" id="inc-pager"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI ANALYSIS -->
+  <section class="view hidden" data-view="analysis" id="view-analysis">
+    <div class="page">
+      <div class="page-head">
+        <h1>AI Complaint Analysis</h1>
+        <span class="provider-tag" id="an-provider">—</span>
+      </div>
+      <div class="analysis-grid">
+        <div class="panel pad">
+          <h2>Narrative</h2>
+          <p class="muted small">Enter a <strong>fictional</strong> complaint narrative. The selected model is asked to extract facts only; the application validates the output against schema <code>complaint-analysis/1.0</code> and checks each value against your text.</p>
+          <div class="sample-row" id="an-samples"></div>
+          <textarea id="an-narrative" rows="12" maxlength="8000" placeholder="Example: Yesterday around 8 pm the complainant was walking near the old bus stand when…"></textarea>
+          <div class="row-between">
+            <span class="muted small" id="an-chars">0 / 8000</span>
+            <div class="btn-row">
+              <button class="btn" id="an-manual" type="button">Create incident manually</button>
+              <button class="btn btn-primary" id="an-run" type="button"><svg><use href="#i-ai"/></svg>Analyze narrative</button>
+            </div>
+          </div>
+          <div class="status-line" id="an-status"></div>
+        </div>
+        <div class="panel pad" id="an-result">
+          <div class="empty-state"><svg><use href="#i-ai"/></svg><p>The structured extraction appears here. Nothing is saved until you review it and choose <em>Save as incident</em>.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOTSPOTS -->
+  <section class="view hidden" data-view="hotspots" id="view-hotspots">
+    <div class="page page-wide">
+      <div class="page-head">
+        <h1>Hotspot Analysis</h1>
+        <span class="muted small">Spatial aggregation of recorded incident coordinates — not a forecast</span>
+      </div>
+      <div class="hotspot-grid">
+        <div class="panel pad hs-controls" id="hs-controls"></div>
+        <div class="panel map-panel hs-map-panel">
+          <div class="map-wrap"><div class="map" id="hs-map"></div><div class="map-overlay hidden" id="hs-map-overlay"></div><div class="map-legend" id="hs-legend"></div></div>
+        </div>
+        <div class="panel pad hs-list" id="hs-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="view hidden" data-view="reports" id="view-reports">
+    <div class="page">
+      <div class="page-head">
+        <h1>Reports</h1>
+        <div class="page-actions">
+          <button class="btn" id="rep-print" type="button"><svg><use href="#i-printer"/></svg>Print report</button>
+          <button class="btn" id="rep-export-csv" type="button"><svg><use href="#i-download"/></svg>Export CSV</button>
+          <button class="btn" id="rep-export-json" type="button">JSON</button>
+        </div>
+      </div>
+      <div class="panel toolbar" id="rep-filters"></div>
+      <div id="rep-body"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view hidden" data-view="settings" id="view-settings">
+    <div class="page">
+      <div class="page-head"><h1>Settings</h1><span class="muted small" id="set-version"></span></div>
+      <div class="settings-grid" id="settings-body"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet.heat/leaflet-heat.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/markercluster/leaflet.markercluster.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/main.js') }}?v={{ version }}"></script>
+</body>
+</html>
